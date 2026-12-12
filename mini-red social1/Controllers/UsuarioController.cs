@@ -2,21 +2,29 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using mini_red_social1.Data;
 using mini_red_social1.Models;
+using mini_red_social1.Security;
 
 namespace mini_red_social1.Controllers
 {
+    [Authorize(Policy = AuthorizationPolicies.ManageUsers)]
     public class UsuarioController : Controller
     {
         private readonly SocialDBcontext _context;
+        private readonly IPasswordHasher<Usuario> _passwordHasher;
 
-        public UsuarioController(SocialDBcontext context)
+        public UsuarioController(
+            SocialDBcontext context,
+            IPasswordHasher<Usuario> passwordHasher)
         {
             _context = context;
+            _passwordHasher = passwordHasher;
         }
 
         // GET: Usuario
@@ -57,11 +65,20 @@ namespace mini_red_social1.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("user_id,rol_id,nombre,apellido,correo,descripcion,contrasena_hash,estado_usuario,visiblity,modificado_en,estado_cuenta")] Usuario usuario)
+        public async Task<IActionResult> Create(
+            [Bind("user_id,rol_id,nombre,apellido,correo,descripcion,estado_usuario,visiblity,modificado_en,estado_cuenta")] Usuario usuario,
+            string password)
         {
+            if (string.IsNullOrWhiteSpace(password) || password.Length < 12)
+            {
+                ModelState.AddModelError(nameof(password),
+                    "La contraseña inicial debe tener al menos 12 caracteres.");
+            }
+
             if (ModelState.IsValid)
             {
                 usuario.creado_en = DateTime.Now;
+                usuario.contrasena_hash = _passwordHasher.HashPassword(usuario, password);
                 _context.Add(usuario);
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
@@ -92,7 +109,9 @@ namespace mini_red_social1.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("user_id,rol_id,nombre,apellido,correo,descripcion,contrasena_hash,estado_usuario,visiblity,creado_en,modificado_en,estado_cuenta")] Usuario usuario)
+        public async Task<IActionResult> Edit(
+            int id,
+            [Bind("user_id,rol_id,nombre,apellido,correo,descripcion,estado_usuario,visiblity,estado_cuenta")] Usuario usuario)
         {
             if (id != usuario.user_id)
             {
@@ -101,22 +120,22 @@ namespace mini_red_social1.Controllers
 
             if (ModelState.IsValid)
             {
-                try
+                var existing = await _context.Usuarios.FindAsync(id);
+                if (existing == null)
                 {
-                    _context.Update(usuario);
-                    await _context.SaveChangesAsync();
+                    return NotFound();
                 }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!UsuarioExists(usuario.user_id))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
-                }
+
+                existing.rol_id = usuario.rol_id;
+                existing.nombre = usuario.nombre;
+                existing.apellido = usuario.apellido;
+                existing.correo = usuario.correo;
+                existing.descripcion = usuario.descripcion;
+                existing.estado_usuario = usuario.estado_usuario;
+                existing.visiblity = usuario.visiblity;
+                existing.estado_cuenta = usuario.estado_cuenta;
+                existing.modificado_en = DateTime.UtcNow;
+                await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
             ViewData["rol_id"] = new SelectList(_context.Roles, "roles_id", "roles_id", usuario.rol_id);

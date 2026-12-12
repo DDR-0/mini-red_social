@@ -79,6 +79,9 @@
     </dl>
 </div>
 <div>
-    <a asp-action="Edit" asp-route-id="@Model?.interacciones_id">Edit</a> |
+    @if (User.HasClaim("permission", "api.write"))
+    {
+        <a asp-action="Edit" asp-route-id="@Model?.interacciones_id">Edit</a>
+    }
     <a asp-action="Index">Back to List</a>
 </div>

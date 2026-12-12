@@ -1,6 +1,7 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 
 namespace mini_red_social1.Models;
@@ -24,6 +25,7 @@ public class Usuario
     
     public string? descripcion { get; set; }
 
+    [BindNever, ValidateNever]
     public string contrasena_hash { get; set; }
 
     public enum EstadoUsuario { Activo, Inactivo, Pendiente }

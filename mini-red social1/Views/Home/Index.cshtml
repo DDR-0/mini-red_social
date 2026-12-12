@@ -1,40 +1,152 @@
-﻿@{
-    ViewData["Title"] = "Iniciar sesión";
+@{
+    ViewData["Title"] = "Panel principal";
 }
 
-<!--PAGINA INICIO SESION / HOME -->
+<div class="py-4">
+    <h1 class="display-6">Panel principal</h1>
+    <p class="lead">Hola, @User.Identity?.Name. Selecciona una opción para continuar.</p>
+</div>
 
-<div class="row justify-content-center mt-5">
-    <div class="col-12 col-sm-8 col-md-5 col-lg-4">
-        <div class="card shadow-sm">
-            <div class="card-body p-4">
-                <h1 class="h3 text-center mb-4">Iniciar sesión</h1>
-
-                <form asp-controller="Home" asp-action="Index" method="post">
-                    <div class="mb-3">
-                        <label for="correo" class="form-label">Correo electrónico</label>
-                        <input type="email" id="correo" name="correo" class="form-control"
-                               placeholder="usuario@ejemplo.com" required />
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="contrasena" class="form-label">Contraseña</label>
-                        
-                        <input type="password" id="contrasena" name="contrasena" class="form-control"
-                               placeholder="Tu contraseña" required />
-                        
-                        <br>
-                        
-                        <button type="submit" class="btn btn-primary w-100">Entrar</button>
-                        
-                        <br>
-                        
-                        <br>
-                        
-                        <button asp-controller="Home" asp-action="Registro" class="btn btn-outline-primary w-100" onclick="window.open('/Home/registro')"/>Registrarse
-                    </div>
-                </form>
-            </div>
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    @if (User.HasClaim("permission", "users.manage"))
+    {
+        <div class="col">
+            <section class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h2 class="h5 card-title">Usuarios</h2>
+                    <p class="card-text">Consulta y administra las cuentas del sistema.</p>
+                    <a asp-controller="Usuario" asp-action="Index" class="btn btn-primary">Administrar usuarios</a>
+                </div>
+            </section>
         </div>
+    }
+
+    @if (User.HasClaim("permission", "groups.manage"))
+    {
+        <div class="col">
+            <section class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h2 class="h5 card-title">Grupos y roles</h2>
+                    <p class="card-text">Administra los grupos asignados a las cuentas.</p>
+                    <a asp-controller="Roles" asp-action="Index" class="btn btn-primary">Administrar grupos</a>
+                </div>
+            </section>
+        </div>
+    }
+
+    @if (User.HasClaim("permission", "admin.screens"))
+    {
+        <div class="col">
+            <section class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h2 class="h5 card-title">Información administrativa</h2>
+                    <p class="card-text">Consulta auditoría, historial y resúmenes diarios.</p>
+                    <a asp-controller="Auditoria" asp-action="Index" class="btn btn-primary me-2">Auditoría</a>
+                    <a asp-controller="Historial" asp-action="Index" class="btn btn-outline-primary me-2">Historial</a>
+                    <a asp-controller="Snapshot" asp-action="Index" class="btn btn-outline-primary">Snapshots</a>
+                </div>
+            </section>
+        </div>
+    }
+
+    <div class="col">
+        <section class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h2 class="h5 card-title">Recursos</h2>
+                <p class="card-text">Consulta y administra los recursos disponibles.</p>
+                <a asp-controller="Recurso" asp-action="Index" class="btn btn-primary">Ver recursos</a>
+            </div>
+        </section>
+    </div>
+
+    <div class="col">
+        <section class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h2 class="h5 card-title">Interacciones</h2>
+                <p class="card-text">Consulta y administra las interacciones sociales.</p>
+                <a asp-controller="Interaccion" asp-action="Index" class="btn btn-primary">Ver interacciones</a>
+            </div>
+        </section>
+    </div>
+
+    <div class="col">
+        <section class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h2 class="h5 card-title">Tipos de interacción</h2>
+                <p class="card-text">Administra las categorías de interacción.</p>
+                <a asp-controller="Tipo_interaccion" asp-action="Index" class="btn btn-primary">Ver tipos</a>
+            </div>
+        </section>
+    </div>
+
+    <div class="col">
+        <section class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h2 class="h5 card-title">Uso de recursos</h2>
+                <p class="card-text">Consulta las asignaciones de recursos.</p>
+                <a asp-controller="Uso_recurso" asp-action="Index" class="btn btn-primary">Ver usos</a>
+            </div>
+        </section>
+    </div>
+
+    <div class="col">
+        <section class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h2 class="h5 card-title">Historial</h2>
+                <p class="card-text">Revisa los cambios registrados en las interacciones.</p>
+                <a asp-controller="Historial" asp-action="Index" class="btn btn-primary">Ver historial</a>
+            </div>
+        </section>
+    </div>
+
+    <div class="col">
+        <section class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h2 class="h5 card-title">Auditoría</h2>
+                <p class="card-text">Consulta los registros de auditoría.</p>
+                <a asp-controller="Auditoria" asp-action="Index" class="btn btn-primary">Ver auditoría</a>
+            </div>
+        </section>
+    </div>
+
+    <div class="col">
+        <section class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h2 class="h5 card-title">Snapshots</h2>
+                <p class="card-text">Consulta los resúmenes diarios del sistema.</p>
+                <a asp-controller="Snapshot" asp-action="Index" class="btn btn-primary">Ver snapshots</a>
+            </div>
+        </section>
+    </div>
+
+    <div class="col">
+        <section class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h2 class="h5 card-title">Documentación API</h2>
+                <p class="card-text">Explora y prueba los endpoints documentados.</p>
+                <a href="/swagger" class="btn btn-primary me-2">Swagger</a>
+                <a href="/redoc" class="btn btn-outline-primary">ReDoc</a>
+            </div>
+        </section>
+    </div>
+
+    <div class="col">
+        <section class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h2 class="h5 card-title">Links JSON</h2>
+                <p class="card-text">Accede a los endpoints de la API REST que devuelven JSON.</p>
+                <a asp-controller="Home" asp-action="pantallas" class="btn btn-primary">Ver endpoints JSON</a>
+            </div>
+        </section>
+    </div>
+
+    <div class="col">
+        <section class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h2 class="h5 card-title">Privacidad</h2>
+                <p class="card-text">Revisa la información de privacidad.</p>
+                <a asp-controller="Home" asp-action="Privacy" class="btn btn-outline-primary">Ver privacidad</a>
+            </div>
+        </section>
     </div>
 </div>

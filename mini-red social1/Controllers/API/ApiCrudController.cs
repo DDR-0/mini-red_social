@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
@@ -34,6 +35,18 @@ public abstract class ApiCrudController<TEntity> : ControllerBase where TEntity 
         ClearNavigationProperties(entity);
         SetCreationTimestamp(entity);
 
+        if (entity is Usuario usuario)
+        {
+            if (string.IsNullOrWhiteSpace(usuario.contrasena_hash) ||
+                usuario.contrasena_hash.Length < 12)
+            {
+                return BadRequest(new { error = "La contraseña debe tener al menos 12 caracteres." });
+            }
+
+            usuario.contrasena_hash = new PasswordHasher<Usuario>()
+                .HashPassword(usuario, usuario.contrasena_hash);
+        }
+
         _context.Set<TEntity>().Add(entity);
         await _context.SaveChangesAsync();
 
@@ -57,9 +70,17 @@ public abstract class ApiCrudController<TEntity> : ControllerBase where TEntity 
 
         var entry = _context.Entry(existing);
         var primaryKey = GetPrimaryKey(entry.Metadata);
+        var existingPasswordHash = existing is Usuario existingUsuario
+            ? existingUsuario.contrasena_hash
+            : null;
         entry.CurrentValues.SetValues(entity);
         entry.Property(primaryKey.Name).CurrentValue = id;
         entry.Property(primaryKey.Name).IsModified = false;
+        if (existingPasswordHash != null)
+        {
+            entry.Property(nameof(Usuario.contrasena_hash)).CurrentValue = existingPasswordHash;
+            entry.Property(nameof(Usuario.contrasena_hash)).IsModified = false;
+        }
         PreserveCreationTimestamp(entry);
 
         if (!TryValidateModel(existing))
@@ -95,6 +116,12 @@ public abstract class ApiCrudController<TEntity> : ControllerBase where TEntity 
             if (property == null || property.Name == primaryKey.Name || property.PropertyInfo?.CanWrite != true)
             {
                 ModelState.AddModelError(change.Name, "La propiedad no existe o no se puede modificar.");
+                continue;
+            }
+
+            if (entity is Usuario && property.Name == nameof(Usuario.contrasena_hash))
+            {
+                ModelState.AddModelError(change.Name, "La contraseña se administra desde el formulario de usuarios.");
                 continue;
             }
 

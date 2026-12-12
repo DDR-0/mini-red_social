@@ -2,14 +2,17 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using mini_red_social1.Data;
 using mini_red_social1.Models;
+using mini_red_social1.Security;
 
 namespace mini_red_social1.Controllers
 {
+    [Authorize(Policy = AuthorizationPolicies.ApiRead)]
     public class RecursoController : Controller
     {
         private readonly SocialDBcontext _context;
@@ -44,6 +47,7 @@ namespace mini_red_social1.Controllers
         }
 
         // GET: Recurso/Create
+        [Authorize(Policy = AuthorizationPolicies.ApiWrite)]
         public IActionResult Create()
         {
             return View(new Recurso());
@@ -53,6 +57,7 @@ namespace mini_red_social1.Controllers
         // To protect from overposting attacks, enable the specific properties you want to bind to.
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
+        [Authorize(Policy = AuthorizationPolicies.ApiWrite)]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([Bind("recurso_id,nombre,type,capacidad,modificado_en")] Recurso recurso)
         {
@@ -67,6 +72,7 @@ namespace mini_red_social1.Controllers
         }
 
         // GET: Recurso/Edit/5
+        [Authorize(Policy = AuthorizationPolicies.ApiWrite)]
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
@@ -86,6 +92,7 @@ namespace mini_red_social1.Controllers
         // To protect from overposting attacks, enable the specific properties you want to bind to.
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
+        [Authorize(Policy = AuthorizationPolicies.ApiWrite)]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, [Bind("recurso_id,nombre,type,capacidad,creado_en,modificado_en")] Recurso recurso)
         {
@@ -118,6 +125,7 @@ namespace mini_red_social1.Controllers
         }
 
         // GET: Recurso/Delete/5
+        [Authorize(Policy = AuthorizationPolicies.ApiWrite)]
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
@@ -137,6 +145,7 @@ namespace mini_red_social1.Controllers
 
         // POST: Recurso/Delete/5
         [HttpPost, ActionName("Delete")]
+        [Authorize(Policy = AuthorizationPolicies.ApiWrite)]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {

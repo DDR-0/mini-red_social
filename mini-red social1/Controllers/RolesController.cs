@@ -2,14 +2,17 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using mini_red_social1.Data;
 using mini_red_social1.Models;
+using mini_red_social1.Security;
 
 namespace mini_red_social1.Controllers
 {
+    [Authorize(Policy = AuthorizationPolicies.ManageGroups)]
     public class RolesController : Controller
     {
         private readonly SocialDBcontext _context;

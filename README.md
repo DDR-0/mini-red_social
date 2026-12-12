@@ -1,3 +1,55 @@
+# Evaluación 4: autenticación, permisos y documentación API
+
+Este proyecto usa ASP.NET Core MVC (.NET 9), por lo que los equivalentes de la
+evaluación Django son autenticación mediante cookie de sesión, políticas de
+autorización, grupos basados en la tabla `Roles`, Swagger y ReDoc. No usa Django ni
+`drf-yasg`.
+
+## Configurar el entorno
+
+1. Copiar `.env.example` como `.env` en la raíz del repositorio. La aplicación busca
+   el archivo en la carpeta actual y en su carpeta padre.
+2. Completar `BootstrapAdmin__Email` y `BootstrapAdmin__Password` con credenciales
+   propias; la contraseña debe tener al menos 12 caracteres. Configurar también
+   `ConnectionStrings__DefaultConnection` si la instancia SQL Server no coincide
+   con la conexión local de `appsettings.json`.
+3. Las claves de protección de cookies se guardan en la ruta `DataProtection__KeysPath`
+   (por defecto `.keys`). Mantener esa ruta privada y no subir `.env` ni esas claves.
+4. Iniciar el proyecto con `dotnet run --launch-profile https`.
+
+Con la base de datos ya creada, al iniciar la app se crea el grupo `Administrador` y
+el usuario inicial si las credenciales se configuraron y esa cuenta aún no existe.
+Luego se puede iniciar sesión en `/Account/Login` y crear otras cuentas en
+**Usuario → Create**. Las contraseñas nuevas se guardan como hashes.
+
+## Autenticación y permisos
+
+Las vistas y la API requieren autenticación. La tabla `Roles` funciona como grupos;
+los permisos se determinan por su nombre: `Administrador` (`Admin`, `Administrator`)
+tiene acceso administrativo y a auditoría, historial y snapshots; `Editor`
+(`Moderador`, `Moderator`) puede leer y escribir en los módulos CRUD; los demás
+grupos pueden consultar esos módulos. La gestión de usuarios y grupos requiere
+permisos administrativos. Los cambios de datos en MVC y API requieren permiso de
+escritura.
+
+Las solicitudes API no autenticadas reciben HTTP 401 y las no autorizadas HTTP 403.
+En MVC, las cuentas sin permiso de escritura solo ven opciones de consulta; las
+acciones de crear, editar y eliminar también se protegen en el servidor. Las cuentas
+sin permisos administrativos no pueden abrir las rutas de usuarios, grupos,
+auditoría, historial ni snapshots, aunque escriban la dirección directamente.
+Swagger UI está en `/swagger`, ReDoc en `/redoc` y el documento OpenAPI en
+`/swagger/v1/swagger.json`.
+
+En .NET, `mini-red social1/mini-red social1.csproj` es el manifiesto equivalente a
+`requirements.txt`; incluye DotNetEnv, Swashbuckle y ReDoc. Los scripts SQL existentes
+siguen siendo la referencia para crear y conceder permisos en la base de datos.
+
+## Evidencias de la evaluación
+
+Con la base configurada, tomar capturas mostrando la URL y la consola del servidor:
+login, logout, acceso protegido, denegación por permisos, administración de grupos,
+Swagger y ReDoc. Exportar las capturas a un PDF para la entrega.
+
 # Preparar la base de datos local
 
 Los scripts están separados para que la base se cree primero y el esquema se aplique

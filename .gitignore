@@ -1,5 +1,7 @@
 bin/
 obj/
+.env
+.keys/
 /packages/
 riderModule.iml
 /_ReSharper.Caches/

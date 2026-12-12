@@ -2,14 +2,17 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using mini_red_social1.Data;
 using mini_red_social1.Models;
+using mini_red_social1.Security;
 
 namespace mini_red_social1.Controllers
 {
+    [Authorize(Policy = AuthorizationPolicies.ApiRead)]
     public class Tipo_interaccionController : Controller
     {
         private readonly SocialDBcontext _context;
@@ -44,6 +47,7 @@ namespace mini_red_social1.Controllers
         }
 
         // GET: Tipo_interaccion/Create
+        [Authorize(Policy = AuthorizationPolicies.ApiWrite)]
         public IActionResult Create()
         {
             return View(new Tipo_Interaccion());
@@ -53,6 +57,7 @@ namespace mini_red_social1.Controllers
         // To protect from overposting attacks, enable the specific properties you want to bind to.
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
+        [Authorize(Policy = AuthorizationPolicies.ApiWrite)]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([Bind("tipo_interaccion_id,nombre,descripcion,requiere_recurso,esta_activo,modificado_en,borrado_en")] Tipo_Interaccion tipo_Interaccion)
         {
@@ -67,6 +72,7 @@ namespace mini_red_social1.Controllers
         }
 
         // GET: Tipo_interaccion/Edit/5
+        [Authorize(Policy = AuthorizationPolicies.ApiWrite)]
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
@@ -86,6 +92,7 @@ namespace mini_red_social1.Controllers
         // To protect from overposting attacks, enable the specific properties you want to bind to.
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
+        [Authorize(Policy = AuthorizationPolicies.ApiWrite)]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, [Bind("tipo_interaccion_id,nombre,descripcion,requiere_recurso,esta_activo,creado_en,modificado_en,borrado_en")] Tipo_Interaccion tipo_Interaccion)
         {
@@ -118,6 +125,7 @@ namespace mini_red_social1.Controllers
         }
 
         // GET: Tipo_interaccion/Delete/5
+        [Authorize(Policy = AuthorizationPolicies.ApiWrite)]
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
@@ -137,6 +145,7 @@ namespace mini_red_social1.Controllers
 
         // POST: Tipo_interaccion/Delete/5
         [HttpPost, ActionName("Delete")]
+        [Authorize(Policy = AuthorizationPolicies.ApiWrite)]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
