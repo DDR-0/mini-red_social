@@ -57,7 +57,9 @@ namespace mini_red_social1.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("roles_id,nombre,descripcion,activo,modificado_en")] Roles roles)
+        public async Task<IActionResult> Create(
+            [Bind("roles_id,nombre,descripcion,activo,api_read,api_write,users_manage,groups_manage,admin_screens,modificado_en")]
+            Roles roles)
         {
             if (ModelState.IsValid)
             {
@@ -90,7 +92,10 @@ namespace mini_red_social1.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("roles_id,nombre,descripcion,activo,creado_en,modificado_en")] Roles roles)
+        public async Task<IActionResult> Edit(
+            int id,
+            [Bind("roles_id,nombre,descripcion,activo,api_read,api_write,users_manage,groups_manage,admin_screens,creado_en,modificado_en")]
+            Roles roles)
         {
             if (id != roles.roles_id)
             {
@@ -99,9 +104,37 @@ namespace mini_red_social1.Controllers
 
             if (ModelState.IsValid)
             {
+                var existingRole = await _context.Roles.FindAsync(id);
+                if (existingRole == null)
+                {
+                    return NotFound();
+                }
+
+                if ((!roles.activo || !roles.groups_manage) &&
+                    !await _context.Roles.AnyAsync(role =>
+                        role.roles_id != id && role.activo && role.groups_manage))
+                {
+                    ModelState.AddModelError(
+                        nameof(roles.groups_manage),
+                        "Al menos un grupo debe conservar el permiso para administrar grupos y permisos.");
+                }
+
+                if (!ModelState.IsValid)
+                {
+                    return View(roles);
+                }
+
+                existingRole.nombre = roles.nombre;
+                existingRole.descripcion = roles.descripcion;
+                existingRole.activo = roles.activo;
+                existingRole.api_read = roles.api_read;
+                existingRole.api_write = roles.api_write;
+                existingRole.users_manage = roles.users_manage;
+                existingRole.groups_manage = roles.groups_manage;
+                existingRole.admin_screens = roles.admin_screens;
+                existingRole.modificado_en = DateTime.UtcNow;
                 try
                 {
-                    _context.Update(roles);
                     await _context.SaveChangesAsync();
                 }
                 catch (DbUpdateConcurrencyException)
@@ -110,11 +143,10 @@ namespace mini_red_social1.Controllers
                     {
                         return NotFound();
                     }
-                    else
-                    {
-                        throw;
-                    }
+
+                    throw;
                 }
+
                 return RedirectToAction(nameof(Index));
             }
             return View(roles);
@@ -146,6 +178,24 @@ namespace mini_red_social1.Controllers
             var roles = await _context.Roles.FindAsync(id);
             if (roles != null)
             {
+                if (await _context.Usuarios.AnyAsync(user => user.rol_id == id))
+                {
+                    ModelState.AddModelError(
+                        string.Empty,
+                        "No se puede eliminar este grupo mientras tenga usuarios asignados.");
+                    return View("Delete", roles);
+                }
+
+                if (roles.activo && roles.groups_manage &&
+                    !await _context.Roles.AnyAsync(role =>
+                        role.roles_id != id && role.activo && role.groups_manage))
+                {
+                    ModelState.AddModelError(
+                        string.Empty,
+                        "Debe conservarse al menos un grupo activo con permiso para administrar grupos y permisos.");
+                    return View("Delete", roles);
+                }
+
                 _context.Roles.Remove(roles);
             }
 

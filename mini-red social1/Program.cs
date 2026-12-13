@@ -88,6 +88,7 @@ builder.Services.AddAuthorization(options =>
 });
 builder.Services.AddSwaggerGen(options =>
 {
+    options.OperationFilter<ApiOperationDocumentationFilter>();
     options.SwaggerDoc("v1", new OpenApiInfo
     {
         Title = "Mini Red Social API",
@@ -231,6 +232,11 @@ static async Task SeedBootstrapAdministratorAsync(WebApplication app)
             nombre = "Administrador",
             descripcion = "Grupo con acceso administrativo completo.",
             activo = true,
+            api_read = true,
+            api_write = true,
+            users_manage = true,
+            groups_manage = true,
+            admin_screens = true,
             creado_en = DateTime.UtcNow
         };
         context.Roles.Add(role);

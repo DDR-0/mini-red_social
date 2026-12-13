@@ -63,7 +63,7 @@ public sealed class AccountController : Controller
             new(ClaimTypes.Email, usuario.correo),
             new(ClaimTypes.Role, usuario.role.nombre)
         };
-        claims.AddRange(AuthorizationPolicies.GetPermissions(usuario.role.nombre)
+        claims.AddRange(AuthorizationPolicies.GetPermissions(usuario.role)
             .Select(permission => new Claim(AuthorizationPolicies.PermissionClaim, permission)));
 
         var identity = new ClaimsIdentity(

@@ -21,6 +21,7 @@
             <th>
                 @Html.DisplayNameFor(model => model.activo)
             </th>
+            <th>Permisos</th>
             <th>
                 @Html.DisplayNameFor(model => model.creado_en)
             </th>
@@ -41,6 +42,28 @@
             </td>
             <td>
                 @Html.DisplayFor(modelItem => item.activo)
+            </td>
+            <td>
+                @if (item.api_read || item.api_write)
+                {
+                    <span>Consulta </span>
+                }
+                @if (item.api_write)
+                {
+                    <span>Edición </span>
+                }
+                @if (item.users_manage)
+                {
+                    <span>Usuarios </span>
+                }
+                @if (item.groups_manage)
+                {
+                    <span>Grupos </span>
+                }
+                @if (item.admin_screens)
+                {
+                    <span>Administración</span>
+                }
             </td>
             <td>
                 @Html.DisplayFor(modelItem => item.creado_en)

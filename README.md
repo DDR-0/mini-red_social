@@ -24,13 +24,13 @@ Luego se puede iniciar sesión en `/Account/Login` y crear otras cuentas en
 
 ## Autenticación y permisos
 
-Las vistas y la API requieren autenticación. La tabla `Roles` funciona como grupos;
-los permisos se determinan por su nombre: `Administrador` (`Admin`, `Administrator`)
-tiene acceso administrativo y a auditoría, historial y snapshots; `Editor`
-(`Moderador`, `Moderator`) puede leer y escribir en los módulos CRUD; los demás
-grupos pueden consultar esos módulos. La gestión de usuarios y grupos requiere
-permisos administrativos. Los cambios de datos en MVC y API requieren permiso de
-escritura.
+Las vistas y la API requieren autenticación. La tabla `Roles` funciona como grupos
+y guarda sus permisos: consulta de módulos, escritura, gestión de usuarios, gestión
+de grupos y permisos, y acceso a auditoría/historial/snapshots. Se asignan desde
+**Grupos y roles → Create/Edit**. La cuenta inicial `Administrador` recibe todos
+los permisos; los permisos de cualquier otro grupo se pueden configurar desde esa
+pantalla. El permiso de escritura permite también consultar los módulos. Los
+cambios de permisos se aplican cuando sus usuarios vuelven a iniciar sesión.
 
 Las solicitudes API no autenticadas reciben HTTP 401 y las no autorizadas HTTP 403.
 En MVC, las cuentas sin permiso de escritura solo ven opciones de consulta; las
@@ -38,7 +38,16 @@ acciones de crear, editar y eliminar también se protegen en el servidor. Las cu
 sin permisos administrativos no pueden abrir las rutas de usuarios, grupos,
 auditoría, historial ni snapshots, aunque escriban la dirección directamente.
 Swagger UI está en `/swagger`, ReDoc en `/redoc` y el documento OpenAPI en
-`/swagger/v1/swagger.json`.
+`/swagger/v1/swagger.json`. La documentación describe cada operación CRUD, el
+permiso requerido y sus respuestas principales. Inicia sesión en la misma dirección
+antes de probar endpoints protegidos desde Swagger.
+
+## Actualizar permisos de grupos en la base de datos
+
+Para una base ya creada, ejecutar `mini-red social1/scripts/04_role_permissions.sql`
+en SQL Server Management Studio. El script agrega los permisos a `Roles` y conserva
+los accesos anteriores para los grupos Administrador y Editor. No modifica datos de
+usuarios ni requiere volver a crear la base.
 
 En .NET, `mini-red social1/mini-red social1.csproj` es el manifiesto equivalente a
 `requirements.txt`; incluye DotNetEnv, Swashbuckle y ReDoc. Los scripts SQL existentes
@@ -60,11 +69,11 @@ Core y registra las migraciones aplicadas en `__EFMigrationsHistory`.
 
 1. Abrir SQL Server Management Studio o la extensión **SQL Server (mssql)** de VS Code
    y conectarse a la instancia local con una cuenta que pueda crear bases de datos.
-2. Localizar la carpeta Scripts, donde se encuentran los archivos SQL y 
-   ejecutar `01_create_database.sql`.
-4. Ejecutar `02_schema_migrations.sql`. El script selecciona `MiniRedSocialDb` y crea
+2. Ejecutar `mini-red social1/scripts/01_create_database.sql`.
+3. Ejecutar `mini-red social1/scripts/02_schema_migrations.sql`. El script selecciona `MiniRedSocialDb` y crea
    las nueve tablas, claves foráneas e índices de las migraciones actuales.
-5. Opcionalmente, editar el nombre de cuenta en `03_grant_windows_access.sql` y
+4. Ejecutar `mini-red social1/scripts/04_role_permissions.sql` para agregar los permisos configurables por grupo.
+5. Opcionalmente, editar el nombre de cuenta en `mini-red social1/scripts/03_grant_windows_access.sql` y
    ejecutarlo como administrador de SQL Server para crear un login de Windows con
    permisos de lectura y escritura sobre la base.
 
@@ -90,10 +99,11 @@ Luego ejecutar:
 dotnet run --launch-profile https
 ```
 
-La configuración actual escucha en `http://localhost:5000`. La API y las vistas
-MVC usan la misma base de datos. En VS Code se puede inspeccionar la base con la
-extensión **SQL Server (mssql)** y probar la API con **REST Client**, Postman o
-Insomnia, por ejemplo `GET http://localhost:5000/api/recursos`.
+La API y las vistas MVC usan la misma base de datos. En VS Code se puede
+inspeccionar la base con la extensión **SQL Server (mssql)** y probar la API con
+**REST Client**, Postman o Insomnia. El perfil `https` escucha en `https://localhost:7123` y
+`http://localhost:7001`; el perfil `http` escucha en `http://localhost:5000`.
+Por ejemplo: `GET https://localhost:7123/api/recursos`.
 
 Los endpoints de escritura necesitan que la aplicación se conecte con permisos de
 lectura y escritura. Para aplicar futuras migraciones desde la aplicación o EF Core,
@@ -151,7 +161,9 @@ dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost\
 dotnet run --launch-profile https
 ```
 
-Reemplazar `localhost\SQLEXPRESS` por el nombre de la instancia SQL Server del equipo. La aplicación queda disponible en `http://localhost:5000`.
+Reemplazar `localhost\SQLEXPRESS` por el nombre de la instancia SQL Server del
+equipo. Con el perfil `https`, la aplicación queda disponible en
+`https://localhost:7123` y `http://localhost:7001`.
 
 ### Herramienta opcional para migraciones
 

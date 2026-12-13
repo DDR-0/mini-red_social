@@ -29,6 +29,33 @@
             @Html.DisplayFor(model => model.activo)
         </dd>
         <dt class = "col-sm-2">
+            Permisos
+        </dt>
+        <dd class = "col-sm-10">
+            <ul>
+                @if (Model.api_read || Model.api_write)
+                {
+                    <li>Consultar módulos</li>
+                }
+                @if (Model.api_write)
+                {
+                    <li>Crear, editar y eliminar</li>
+                }
+                @if (Model.users_manage)
+                {
+                    <li>Administrar usuarios</li>
+                }
+                @if (Model.groups_manage)
+                {
+                    <li>Administrar grupos y permisos</li>
+                }
+                @if (Model.admin_screens)
+                {
+                    <li>Ver auditoría, historial y snapshots</li>
+                }
+            </ul>
+        </dd>
+        <dt class = "col-sm-2">
             @Html.DisplayNameFor(model => model.creado_en)
         </dt>
         <dd class = "col-sm-10">

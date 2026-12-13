@@ -198,11 +198,23 @@ namespace mini_red_social1.Migrations
                     b.Property<bool>("activo")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("admin_screens")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("api_read")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("api_write")
+                        .HasColumnType("bit");
+
                     b.Property<DateTime>("creado_en")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("descripcion")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("groups_manage")
+                        .HasColumnType("bit");
 
                     b.Property<DateTime?>("modificado_en")
                         .HasColumnType("datetime2");
@@ -210,6 +222,9 @@ namespace mini_red_social1.Migrations
                     b.Property<string>("nombre")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("users_manage")
+                        .HasColumnType("bit");
 
                     b.HasKey("roles_id");
 

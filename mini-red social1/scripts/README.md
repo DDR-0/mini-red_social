@@ -12,7 +12,9 @@ Core y registra las migraciones aplicadas en `__EFMigrationsHistory`.
 3. Ejecutar `02_schema_migrations.sql`. El script selecciona `MiniRedSocialDb` y crea
    las nueve tablas, claves foráneas e índices de las migraciones actuales. Es
    idempotente respecto a esas migraciones; no borra ni reinicia los datos.
-4. Opcionalmente, editar el nombre de cuenta en `03_grant_windows_access.sql` y
+4. Ejecutar `04_role_permissions.sql` para agregar los permisos configurables por
+   grupo a una base existente. Es seguro volver a ejecutarlo y conserva los datos.
+5. Opcionalmente, editar el nombre de cuenta en `03_grant_windows_access.sql` y
    ejecutarlo como administrador de SQL Server para crear un login de Windows con
    permisos de lectura y escritura sobre la base.
 
@@ -42,10 +44,11 @@ Luego ejecutar:
 dotnet run --launch-profile https
 ```
 
-La configuración actual escucha en `https://localhost:7123`. La API y las vistas
-MVC usan la misma base de datos. En VS Code se puede inspeccionar la base con la
-extensión **SQL Server (mssql)** y probar la API con **REST Client**, Postman o
-Insomnia, por ejemplo `GET https://localhost:7123/api/recursos`.
+El perfil `https` escucha en `https://localhost:7123` y `http://localhost:7001`;
+el perfil `http` escucha en `http://localhost:5000`. La API y las vistas MVC usan
+la misma base de datos. En VS Code se puede inspeccionar la base con la extensión
+**SQL Server (mssql)** y probar la API con **REST Client**, Postman o Insomnia,
+por ejemplo `GET https://localhost:7123/api/recursos`.
 
 Los endpoints de escritura necesitan que la aplicación se conecte con permisos de
 lectura y escritura. Para aplicar futuras migraciones desde la aplicación o EF Core,

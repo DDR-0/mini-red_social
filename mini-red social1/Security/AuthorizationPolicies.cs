@@ -1,3 +1,5 @@
+using mini_red_social1.Models;
+
 namespace mini_red_social1.Security;
 
 public static class AuthorizationPolicies
@@ -9,19 +11,14 @@ public static class AuthorizationPolicies
     public const string ManageGroups = "groups.manage";
     public const string AdminScreens = "admin.screens";
 
-    public static IReadOnlyCollection<string> GetPermissions(string groupName)
+    public static IReadOnlyCollection<string> GetPermissions(Roles role)
     {
-        var normalizedName = groupName.Trim().ToLowerInvariant();
-        if (normalizedName is "admin" or "administrator" or "administrador")
-        {
-            return [ApiRead, ApiWrite, ManageUsers, ManageGroups, AdminScreens];
-        }
-
-        if (normalizedName is "editor" or "moderator" or "moderador")
-        {
-            return [ApiRead, ApiWrite];
-        }
-
-        return [ApiRead];
+        var permissions = new List<string>();
+        if (role.api_read || role.api_write) permissions.Add(ApiRead);
+        if (role.api_write) permissions.Add(ApiWrite);
+        if (role.users_manage) permissions.Add(ManageUsers);
+        if (role.groups_manage) permissions.Add(ManageGroups);
+        if (role.admin_screens) permissions.Add(AdminScreens);
+        return permissions;
     }
 }
