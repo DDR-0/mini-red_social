@@ -9,6 +9,10 @@
 <p>
     <a asp-action="Create">Create New</a>
 </p>
+@if (TempData["PasswordResetSuccess"] != null)
+{
+    <div class="alert alert-success">@TempData["PasswordResetSuccess"]</div>
+}
 <table class="table">
     <thead>
         <tr>
@@ -26,9 +30,6 @@
             </th>
             <th>
                 @Html.DisplayNameFor(model => model.descripcion)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.contrasena_hash)
             </th>
             <th>
                 @Html.DisplayNameFor(model => model.estado_usuario)
@@ -67,9 +68,6 @@
                 @Html.DisplayFor(modelItem => item.descripcion)
             </td>
             <td>
-                @Html.DisplayFor(modelItem => item.contrasena_hash)
-            </td>
-            <td>
                 @Html.DisplayFor(modelItem => item.estado_usuario)
             </td>
             <td>
@@ -86,6 +84,7 @@
             </td>
             <td>
                 <a asp-action="Edit" asp-route-id="@item.user_id">Edit</a> |
+                <a asp-action="ResetPassword" asp-route-id="@item.user_id">Cambiar contraseña</a> |
                 <a asp-action="Details" asp-route-id="@item.user_id">Details</a> |
                 <a asp-action="Delete" asp-route-id="@item.user_id">Delete</a>
             </td>

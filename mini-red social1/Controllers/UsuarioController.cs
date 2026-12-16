@@ -142,6 +142,68 @@ namespace mini_red_social1.Controllers
             return View(usuario);
         }
 
+        // GET: Usuario/ResetPassword/5
+        public async Task<IActionResult> ResetPassword(int? id)
+        {
+            if (id == null)
+            {
+                return NotFound();
+            }
+
+            var usuario = await _context.Usuarios.FindAsync(id);
+            if (usuario == null)
+            {
+                return NotFound();
+            }
+
+            ViewData["UserName"] = $"{usuario.nombre} {usuario.apellido}".Trim();
+            ViewData["UserEmail"] = usuario.correo;
+            ViewData["UserId"] = usuario.user_id;
+            return View();
+        }
+
+        // POST: Usuario/ResetPassword/5
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ResetPassword(
+            int id,
+            string password,
+            string confirmPassword)
+        {
+            var usuario = await _context.Usuarios.FindAsync(id);
+            if (usuario == null)
+            {
+                return NotFound();
+            }
+
+            if (string.IsNullOrWhiteSpace(password) || password.Length < 12)
+            {
+                ModelState.AddModelError(nameof(password),
+                    "La nueva contraseña debe tener al menos 12 caracteres.");
+            }
+            else if (!string.Equals(password, confirmPassword, StringComparison.Ordinal))
+            {
+                ModelState.AddModelError(nameof(confirmPassword),
+                    "La confirmación no coincide con la nueva contraseña.");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                ViewData["UserName"] = $"{usuario.nombre} {usuario.apellido}".Trim();
+                ViewData["UserEmail"] = usuario.correo;
+                ViewData["UserId"] = usuario.user_id;
+                return View();
+            }
+
+            usuario.contrasena_hash = _passwordHasher.HashPassword(usuario, password);
+            usuario.modificado_en = DateTime.UtcNow;
+            await _context.SaveChangesAsync();
+
+            TempData["PasswordResetSuccess"] =
+                $"La contraseña de {usuario.correo} fue restablecida correctamente.";
+            return RedirectToAction(nameof(Index));
+        }
+
         // GET: Usuario/Delete/5
         public async Task<IActionResult> Delete(int? id)
         {
