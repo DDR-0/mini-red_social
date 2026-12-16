@@ -1,9 +1,8 @@
-# Evaluación 4: autenticación, permisos y documentación API
+# Evaluación Mini red social: autenticación, permisos y documentación API
 
 Este proyecto usa ASP.NET Core MVC (.NET 9), por lo que los equivalentes de la
 evaluación Django son autenticación mediante cookie de sesión, políticas de
-autorización, grupos basados en la tabla `Roles`, Swagger y ReDoc. No usa Django ni
-`drf-yasg`.
+autorización, grupos basados en la tabla `Roles`, Swagger y ReDoc.
 
 ## Configurar el entorno
 
