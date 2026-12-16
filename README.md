@@ -144,6 +144,7 @@ No es necesario instalar las librerías una por una: `dotnet restore` las descar
 
 | Paquete | Versión |
 |---|---:|
+| `DotNetEnv` | 3.1.1 |
 | `Aspire.Microsoft.EntityFrameworkCore.SqlServer` | 9.1.0 |
 | `Microsoft.AspNetCore.Identity.EntityFrameworkCore` | 9.0.0 |
 | `Microsoft.EntityFrameworkCore.Design` | 9.0.20 |
@@ -151,6 +152,8 @@ No es necesario instalar las librerías una por una: `dotnet restore` las descar
 | `Microsoft.EntityFrameworkCore.SqlServer` | 9.0.20 |
 | `Microsoft.EntityFrameworkCore.Tools` | 9.0.20 |
 | `Microsoft.VisualStudio.Web.CodeGeneration.Design` | 9.0.0 |
+| `Swashbuckle.AspNetCore` | 6.6.2 |
+| `Swashbuckle.AspNetCore.ReDoc` | 6.6.2 |
 
 ASP.NET Core viene incluido con el SDK y no se instala aparte. Después de crear la base de datos con los scripts anteriores, configurar User Secrets desde la carpeta del proyecto y ejecutar:
 
